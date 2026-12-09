@@ -8,11 +8,14 @@
 
 ## 1. Страница по https
 
-Три рабочих варианта:
+Важно: превью FreeMilk (`...--preview.freemilk.app`) **приватное** — открыть его может только автор, остальным и в Telegram оно отдаёт 403. Для бота нужен публичный адрес. Варианты:
 
-1. **Preview из FreeMilk** — `https://cubic-ff2m--preview.freemilk.app`. Уже https, менять ничего не нужно — годится для быстрого теста.
-2. **GitHub Pages** — Settings → Pages → Deploy from a branch → `main` / `root`. Нужен публичный репозиторий (или платный план). Адрес будет `https://<логин>.github.io/Cubic/`.
-3. **Vercel / Netlify / Cloudflare Pages** — импорт репозитория, команды сборки пустые, корень — этот каталог. Приватный репозиторий тоже подходит. Адрес будет вида `https://cubic.vercel.app`.
+1. **GitHub Pages** — репозиторий `zhs6s24wsn-hue/Cubic` сделать публичным, затем Settings → Pages → Deploy from a branch → `main` / `root`. Адрес: `https://zhs6s24wsn-hue.github.io/Cubic/`.
+2. **jsDelivr из того же публичного репозитория** — Pages не нужны: `https://cdn.jsdelivr.net/gh/zhs6s24wsn-hue/Cubic@main/index.html`.
+3. **Опубликованный сайт FreeMilk** — в приложении открыть проект → Project Details → опубликовать сайт; адрес будет вида `https://cubic-ff2m.freemilk.app`.
+4. **Vercel / Netlify / Cloudflare Pages** — импорт репозитория, команды сборки пустые, корень — этот каталог. Адрес вида `https://cubic.vercel.app`.
+
+Не набирай адрес превью руками: клавиатура iOS превращает `--` в длинное тире `—`, и Telegram видит не тот домен.
 
 Проверка: открыть адрес в Safari/Chrome — куб виден, кнопка «Перемешать» работает.
 
