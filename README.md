@@ -21,8 +21,19 @@ npx serve .
 
 ## Выложить страницу
 
-- **GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / `root`. Публичные Pages требуют публичного репозитория (или платного плана).
-- **Vercel / Netlify / Cloudflare Pages:** импортировать репозиторий, команды сборки оставить пустыми, корень — этот каталог.
+Репозиторий: `https://github.com/zhs6s24wsn-hue/Cubic` (приватный, код уже там).
+
+### GitHub Pages — три клика
+
+1. Открыть `https://github.com/zhs6s24wsn-hue/Cubic/settings` и войти в свой аккаунт — настройки репозитория может менять только владелец.
+2. Settings → General → Danger Zone → Change visibility → Make public (Pages на приватном репозитории недоступны без платного плана).
+3. Settings → Pages → Source: Deploy from a branch → Branch: `main`, папка `/ (root)` → Save.
+
+Через минуту игра откроется по адресу `https://zhs6s24wsn-hue.github.io/Cubic/` — эту ссылку и вставлять в BotFather.
+
+Если страница на GitHub не нужна — бери любой другой https-адрес:
+
+- **Vercel / Netlify / Cloudflare Pages:** импортировать репозиторий, команды сборки оставить пустыми, корень — этот каталог. Приватный репозиторий подходит.
 
 Адрес страницы должен быть **https** — Telegram открывает Mini App только по https.
 
