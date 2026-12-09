@@ -416,6 +416,8 @@ try{
 }
 /* Плотность пикселей: на слабых телефонах стартуем ниже, дальше её подстраивает авто-качество. */
 function dprLimit(){ return Math.min(devicePixelRatio || 1, IS_MOBILE ? (LOW_END ? 1.5 : 2) : 2); }
+/* Ниже этого авто-качество не опускается: лучше 50 FPS в 1.25x, чем «мыло» в 1x */
+const DPR_FLOOR = LOW_END ? 1 : 1.25;
 let dprCeil = dprLimit(), dpr = dprCeil;
 renderer.setPixelRatio(dpr);
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -425,7 +427,7 @@ const canvas = renderer.domElement;
 const pmrem = new THREE.PMREMGenerator(renderer);
 const room = new RoomEnvironment();
 scene.environment = pmrem.fromScene(room, .04).texture;
-scene.environmentIntensity = .5;
+scene.environmentIntensity = .7;
 room.dispose(); pmrem.dispose();
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2030, .35));
@@ -471,21 +473,26 @@ class Cube {
     this.cubies = []; this.active = null; this.queue = []; this.dragging = false;
     this.history = []; this.onMove = null;
     const geo = new RoundedBoxGeometry(CUBIE_SIZE,CUBIE_SIZE,CUBIE_SIZE, IS_MOBILE?2:4, CUBIE_RADIUS);
-    const inner = new THREE.MeshStandardMaterial({ color:0x101318, roughness:.5, metalness:0 });
+    const inner = new THREE.MeshStandardMaterial({ color:0x14161a, roughness:.4, metalness:0, envMapIntensity:1.1 });
     const maxA = renderer.capabilities.getMaxAnisotropy(), cache = new Map();
     const sticker = hex => {
       if (cache.has(hex)) return cache.get(hex);
-      const S=256, inset=22, r=34, c=document.createElement('canvas'); c.width=c.height=S;
+      const S=512, inset=40, r=68, c=document.createElement('canvas'); c.width=c.height=S;
       const x=c.getContext('2d');
-      x.fillStyle='#0e0e0e'; x.fillRect(0,0,S,S);
-      x.fillStyle='#'+hex.toString(16).padStart(6,'0');
-      const a=inset, w=S-inset*2;
+      x.fillStyle='#050505'; x.fillRect(0,0,S,S);
+      const a=inset, w=S-inset*2, base='#'+hex.toString(16).padStart(6,'0');
       x.beginPath(); x.moveTo(a+r,a);
       x.arcTo(a+w,a,a+w,a+w,r); x.arcTo(a+w,a+w,a,a+w,r); x.arcTo(a,a+w,a,a,r); x.arcTo(a,a,a+w,a,r);
-      x.closePath(); x.fill();
+      x.closePath();
+      x.fillStyle=base; x.fill();
+      /* Блик сверху-слева и тень снизу-справа: наклейка читается как глянцевый пластик, а не как плоское пятно */
+      const g=x.createLinearGradient(a,a,a+w,a+w);
+      g.addColorStop(0,'rgba(255,255,255,.34)'); g.addColorStop(.42,'rgba(255,255,255,0)');
+      g.addColorStop(1,'rgba(0,0,0,.24)');
+      x.fillStyle=g; x.fill();
       const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
-      tex.anisotropy = IS_MOBILE ? Math.min(4,maxA) : maxA;
-      const mat=new THREE.MeshStandardMaterial({ map:tex, roughness:.32, metalness:0 });
+      tex.anisotropy = IS_MOBILE ? Math.min(8,maxA) : maxA;
+      const mat=new THREE.MeshStandardMaterial({ map:tex, roughness:.24, metalness:0, envMapIntensity:1.15 });
       cache.set(hex,mat); return mat;
     };
     for (let x=-1;x<=1;x++) for (let y=-1;y<=1;y++) for (let z=-1;z<=1;z++){
@@ -1052,7 +1059,7 @@ function trackFps(dt){
   fpsTime+=dt; fpsFrames++;
   if (fpsTime<1) return;
   const fps=fpsFrames/fpsTime; fpsTime=0; fpsFrames=0;
-  if (fps<46){ goodStreak=0; if (dpr>1) setDpr(dpr-.25); }
+  if (fps<46){ goodStreak=0; if (dpr>DPR_FLOOR) setDpr(dpr-.25); }
   else if (fps>57){ if (++goodStreak>=3){ goodStreak=0; if (dpr<dprCeil) setDpr(dpr+.25); } }
   else goodStreak=0;
 }
