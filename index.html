@@ -64,6 +64,9 @@ canvas{ position:absolute; inset:0; display:block; touch-action:none; }
 #topbar{ position:absolute; top:0; left:0; right:0; z-index:5; display:flex; align-items:center; justify-content:space-between;
   padding:calc(10px + max(var(--top-safe), env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))) calc(14px + env(safe-area-inset-right,0px)) 0 calc(14px + env(safe-area-inset-left,0px)); pointer-events:none; }
 #topbar > *{ pointer-events:auto; }
+.top-right{ display:flex; align-items:center; gap:8px; }
+#btn-support-mini{ color:var(--red); }
+#btn-support-mini:active{ transform:scale(.9); }
 .icon-btn{ width:42px; height:42px; border-radius:50%; flex:none; border:1px solid var(--line); background:var(--surface);
   color:var(--text); font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center;
   backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:0 4px 18px rgba(0,0,0,.35);
@@ -234,7 +237,10 @@ canvas{ position:absolute; inset:0; display:block; touch-action:none; }
   <header id="topbar">
     <button id="btn-menu" class="icon-btn" aria-label="Меню и рекорды">🏆</button>
     <div id="chip"><span id="chip-time">0:00.0</span><span class="chip-sep"></span><span id="chip-moves">0</span><span class="chip-label">ходов</span></div>
-    <button id="btn-sound" class="icon-btn" aria-label="Звук" aria-pressed="true">🔊</button>
+    <div class="top-right">
+      <button id="btn-support-mini" class="icon-btn small" aria-label="Поддержать автора" title="Поддержать автора @Egor2727">❤️</button>
+      <button id="btn-sound" class="icon-btn" aria-label="Звук" aria-pressed="true">🔊</button>
+    </div>
   </header>
   <div id="hint">Грань — крутить, фон — вращать куб · два пальца — зум</div>
   <div id="difficulty" role="group" aria-label="Сложность"></div>
@@ -709,6 +715,7 @@ class UI {
     $('btn-win-close').addEventListener('click',()=>{ audio.play('ui'); this.closeWin(); });
     $('btn-win-again').addEventListener('click',()=>{ this.closeWin(); onScramble(); });
     $('btn-sound').addEventListener('click',()=>{ audio.toggle(); this.syncSound(); });
+    $('btn-support-mini').addEventListener('click',()=>{ audio.play('ui'); openSupport(); });
     $('btn-support').addEventListener('click',()=>{ audio.play('ui'); openSupport(); });
     $('btn-win-support').addEventListener('click',()=>{ audio.play('ui'); openSupport(); });
     $('difficulty').addEventListener('click',e=>{ const b=e.target.closest('.diff-pill'); if (b) onDifficulty(b.dataset.id); });
