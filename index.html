@@ -834,6 +834,12 @@ class Game {
     clearTimeout(this.winTimer); this.victory=null;
     cube.group.rotation.set(0,0,0); cube.group.scale.setScalar(1); rim.intensity=1.1;
   }
+  /* Игра стартует сразу с перемешанного куба — жать «Перемешать» не нужно */
+  startMixed(){
+    this.stopVictory();
+    this.scrambled=true; this.solving=false; this.moves=0; this.lastTime=0;
+    cube.scramble(this.diff.moves,this.diff.scrambleMs);
+  }
   scramble(){
     if (cube.busy) return;
     this.stopVictory();
@@ -1024,6 +1030,7 @@ ui.bind({
   onDifficulty:id=>game.setDifficulty(id), onOpenMenu:()=>ui.openMenu(),
 });
 game.setDifficulty(game.difficulty);
+game.startMixed(); // первый экран уже перемешан, таймер ждёт первого хода
 if (TG){
   try{
     TG.ready(); TG.expand();
