@@ -31,6 +31,15 @@ npx serve .
 
 Через минуту игра откроется по адресу `https://zhs6s24wsn-hue.github.io/Cubic/` — эту ссылку и вставлять в BotFather.
 
+### Если Telegram превратил адрес в `xn--…`
+
+Двойной дефис в `cubic-ff2m--preview.freemilk.app` некоторые клиенты перекодируют в punycode (`xn--cubic-ff2mpreview-112j.freemilk.app`), и тогда открывается страница «There's no site here». Тогда бери адрес без двойного дефиса:
+
+- **GitHub Pages:** `https://zhs6s24wsn-hue.github.io/Cubic/` — нужен публичный репозиторий и включённые Pages (шаги выше).
+- **jsDelivr прямо из репозитория:** `https://cdn.jsdelivr.net/gh/zhs6s24wsn-hue/Cubic@main/index.html` — только публичный репозиторий, Pages не нужны, отдаёт сам `index.html` по https.
+
+Сменить адрес у уже созданного приложения: `@BotFather` → `/editapp` → выбрать приложение → Edit Web App URL.
+
 Если страница на GitHub не нужна — бери любой другой https-адрес:
 
 - **Vercel / Netlify / Cloudflare Pages:** импортировать репозиторий, команды сборки оставить пустыми, корень — этот каталог. Приватный репозиторий подходит.
