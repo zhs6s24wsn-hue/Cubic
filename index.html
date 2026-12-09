@@ -131,13 +131,17 @@ canvas{ position:absolute; inset:0; display:block; touch-action:none; }
 .bar i{ display:block; height:100%; border-radius:2px; background:linear-gradient(90deg, var(--blue), var(--green)); }
 .ach-check{ color:var(--success); font-weight:800; font-size:16px; }
 .ach-prog{ font-size:12px; color:var(--hint); font-variant-numeric:tabular-nums; }
-.lb-row{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; font-size:13px; font-variant-numeric:tabular-nums; }
-.lb-row.me{ background:var(--surface2); border:1px solid var(--accent); box-shadow:0 0 12px rgba(61,123,255,.2); }
-.lb-rank{ width:26px; text-align:center; flex:none; }
-.lb-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
-.lb-time{ font-weight:800; color:var(--amber); }
-.lb-moves{ color:var(--hint); font-size:11px; width:52px; text-align:right; }
-.lb-foot{ font-size:12px; color:var(--hint); padding:8px 2px 0; line-height:1.4; }
+.support{ display:flex; align-items:center; gap:10px; margin:18px 0 4px; padding:12px; border-radius:14px;
+  background:linear-gradient(135deg, rgba(255,200,61,.12), rgba(61,123,255,.10)); border:1px solid var(--line); }
+.support-icon{ width:38px; height:38px; flex:none; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  background:rgba(255,200,61,.16); font-size:19px; }
+.support-body{ flex:1; min-width:0; }
+.support-title{ font-size:14px; font-weight:700; }
+.support-desc{ font-size:12px; color:var(--hint); }
+.support-btn{ min-height:38px; padding:0 14px; border-radius:11px; border:none; flex:none;
+  background:linear-gradient(135deg, var(--amber), var(--orange)); color:#1a1405;
+  font:700 13px system-ui,sans-serif; cursor:pointer; touch-action:manipulation; transition:transform .1s; }
+.support-btn:active{ transform:scale(.96); }
 .hist-row{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; font-size:13px;
   font-variant-numeric:tabular-nums; border-bottom:1px solid var(--line); }
 .hist-row:last-child{ border-bottom:none; }
@@ -166,8 +170,18 @@ canvas{ position:absolute; inset:0; display:block; touch-action:none; }
 .badge{ display:none; font-size:12px; padding:5px 12px; border-radius:999px; background:rgba(255,200,61,.14);
   color:var(--gold); border:1px solid rgba(255,200,61,.3); }
 .badge.show{ display:inline-block; }
+.win-support{ margin-top:14px; font-size:12px; color:var(--hint); cursor:pointer; text-decoration:underline;
+  text-underline-offset:3px; touch-action:manipulation; }
+.win-support:active{ opacity:.7; }
 .win-actions{ display:flex; gap:10px; margin-top:16px; }
 .win-actions .btn{ flex:1; max-width:none; }
+/* Праздник: эмодзи впрыгивает, время поднимается, лента подмигивает */
+#win.show .win-emoji{ animation:popIn .6s cubic-bezier(.2,1.5,.4,1) both; }
+#win.show .win-time{ animation:fadeUp .5s .12s both; }
+#win.show .win-ribbon{ animation:ribbonGlow 1.8s ease-in-out infinite; }
+@keyframes popIn{ 0%{ transform:scale(.35) rotate(-24deg); opacity:0;} 60%{ transform:scale(1.14) rotate(4deg);} 100%{ transform:scale(1) rotate(0); opacity:1;} }
+@keyframes fadeUp{ from{ transform:translateY(8px); opacity:0;} to{ transform:translateY(0); opacity:1;} }
+@keyframes ribbonGlow{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.7);} }
 
 #toast{ position:absolute; z-index:40; left:50%; transform:translate(-50%,-8px);
   top:calc(66px + max(var(--top-safe), env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)));
@@ -236,12 +250,18 @@ canvas{ position:absolute; inset:0; display:block; touch-action:none; }
         <div class="stat"><b id="st-solves">0</b><span>сборок</span></div>
         <div class="stat"><b id="st-total-moves">0</b><span>ходов всего</span></div>
       </div>
-      <h3>🌍 Лидерборд</h3>
-      <div id="lb-box"><div class="empty">Загрузка…</div></div>
       <h3>Достижения <span id="ach-count"></span></h3>
       <div id="ach-list"></div>
       <h3>Последние сборки</h3>
       <div id="hist-list"></div>
+      <div class="support">
+        <div class="support-icon">🎁</div>
+        <div class="support-body">
+          <div class="support-title">Поддержи автора</div>
+          <div class="support-desc">Подарок или звёзды для @Egor2727</div>
+        </div>
+        <button id="btn-support" class="support-btn">Поддержать</button>
+      </div>
       <p class="menu-hint">Один палец по грани — поворот, по фону — вращение куба, два пальца — зум. ✨ собирает куб автоматически, но без засчёта рекорда.</p>
     </div>
   </section>
@@ -252,8 +272,9 @@ canvas{ position:absolute; inset:0; display:block; touch-action:none; }
       <h2 id="win-title">Собрано!</h2>
       <div class="win-time" id="win-time">0:00.0</div>
       <div class="win-moves"><span id="win-moves">0</span> ходов</div>
-      <div id="win-note">Автосборка ✨ — рекорды и лидерборд не засчитываются.</div>
+      <div id="win-note">Автосборка ✨ — рекорды не засчитываются.</div>
       <div class="win-badges"><span id="badge-time" class="badge">⚡ Рекорд времени</span><span id="badge-moves" class="badge">🎯 Рекорд по ходам</span></div>
+      <div class="win-support" id="btn-win-support">❤️ Поддержать автора @Egor2727</div>
       <div class="win-actions"><button id="btn-win-close" class="btn ghost">Закрыть</button><button id="btn-win-again" class="btn primary">Ещё раз</button></div>
     </div>
   </div>
@@ -293,7 +314,6 @@ setTimeout(() => { if (!booted) bootFail('Долгая загрузка. Про�
 
 /* ================= 1. Telegram ================= */
 const TG = (window.Telegram && window.Telegram.WebApp) || null;
-const inTelegram = !!(TG && TG.initData);
 const ver = v => { try{ return !!(TG && TG.isVersionAtLeast && TG.isVersionAtLeast(v)); }catch(e){ return false; } };
 function haptic(kind, style){
   try{
@@ -363,13 +383,13 @@ const audio = {
   play(name){
     if (muted) return;
     switch(name){
-      case 'select': tone(740,{type:'triangle',dur:.05,gain:.12}); break;
-      case 'snap': clickSound(.3); tone(190,{dur:.07,gain:.22,slide:-60}); break;
-      case 'tick': tone(330,{type:'square',dur:.03,gain:.05}); break;
-      case 'scramble': tone(240,{type:'sawtooth',dur:.12,gain:.08,slide:120}); break;
-      case 'win': [523,659,784,1047].forEach((f,i)=>tone(f,{dur:.28,gain:.16,at:i*.09})); break;
-      case 'achieve': tone(880,{dur:.12,gain:.14}); tone(1320,{dur:.2,gain:.12,at:.1}); break;
-      case 'ui': tone(520,{type:'triangle',dur:.04,gain:.1}); break;
+      case 'select': tone(620,{type:'triangle',dur:.06,gain:.07}); tone(310,{type:'sine',dur:.1,gain:.05}); break;
+      case 'snap': clickSound(.24); tone(240,{type:'triangle',dur:.08,gain:.16,slide:-90}); tone(520,{type:'sine',dur:.05,gain:.05}); break;
+      case 'tick': tone(300,{type:'square',dur:.025,gain:.03}); break;
+      case 'scramble': for (let i=0;i<6;i++) tone(190+i*30,{type:'triangle',dur:.05,gain:.06,at:i*.045}); break;
+      case 'win': [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,{type:'triangle',dur:.3,gain:.14,at:i*.11})); break;
+      case 'achieve': tone(880,{type:'triangle',dur:.14,gain:.12}); tone(1174.66,{type:'sine',dur:.22,gain:.1,at:.11}); break;
+      case 'ui': tone(440,{type:'sine',dur:.05,gain:.06}); break;
     }
   },
 };
@@ -562,6 +582,7 @@ class Cube {
   }
   reset(){ for (const c of this.cubies){ const h=c.userData.home;
     c.position.set(h.x*SPACING,h.y*SPACING,h.z*SPACING); c.quaternion.identity(); }
+    this.group.rotation.set(0,0,0); this.group.scale.setScalar(1);
     this.history.length=0; this.rebuild(); }
   isSolved(){
     for (const f of FACE_DEFS){
@@ -652,35 +673,13 @@ const ACHIEVEMENTS = [
 ];
 function evaluateAch(){ return ACHIEVEMENTS.filter(a=>!stats.ach[a.id] && (a.test?a.test(stats):a.val(stats)>=a.goal)); }
 
-/* ================= 8. Лидерборд ================= */
-const LOCAL_DEV = ['localhost','127.0.0.1'].includes(location.hostname);
-let lbMode = 'unknown';
-const DEMO_LB = [
-  { name:'Артём К.', timeMs:42300, moves:58 }, { name:'Mira', timeMs:51800, moves:64 },
-  { name:'SpeedFox', timeMs:63100, moves:71 }, { name:'Оля В.', timeMs:78400, moves:83 },
-  { name:'CubeCat', timeMs:95200, moves:97 }, { name:'Дэн', timeMs:112600, moves:108 },
-  { name:'Nova', timeMs:131900, moves:121 },
-];
-async function fetchLB(){
-  const q=(TG&&TG.initData)?'?initData='+encodeURIComponent(TG.initData):'';
-  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),3500);
-  try{
-    const r=await fetch('/api/leaderboard'+q,{ signal:ctrl.signal });
-    if (!r.ok) throw new Error(r.status);
-    lbMode='online'; return await r.json();
-  }catch(e){ lbMode='offline'; return null; }
-  finally{ clearTimeout(to); }
+/* ================= 8. Поддержка автора ================= */
+const AUTHOR = 'Egor2727';
+function openSupport(){
+  const url = 'https://t.me/' + AUTHOR;
+  try{ if (TG && TG.openTelegramLink){ TG.openTelegramLink(url); return; } }catch(e){}
+  window.open(url, '_blank', 'noopener');
 }
-async function submitScore(timeMs,moves){
-  if (!inTelegram && !LOCAL_DEV) return null;
-  try{
-    const r=await fetch('/api/score',{ method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ initData:(TG&&TG.initData)||'', timeMs, moves }) });
-    if (!r.ok) return null;
-    lbMode='online'; return await r.json();
-  }catch(e){ lbMode='offline'; return null; }
-}
-if (LOCAL_DEV) window.__testScore=(t,m)=>submitScore(t,m);
 
 /* ================= 9. UI ================= */
 class UI {
@@ -702,6 +701,8 @@ class UI {
     $('btn-win-close').addEventListener('click',()=>{ audio.play('ui'); this.closeWin(); });
     $('btn-win-again').addEventListener('click',()=>{ this.closeWin(); onScramble(); });
     $('btn-sound').addEventListener('click',()=>{ audio.toggle(); this.syncSound(); });
+    $('btn-support').addEventListener('click',()=>{ audio.play('ui'); openSupport(); });
+    $('btn-win-support').addEventListener('click',()=>{ audio.play('ui'); openSupport(); });
     $('difficulty').addEventListener('click',e=>{ const b=e.target.closest('.diff-pill'); if (b) onDifficulty(b.dataset.id); });
     window.addEventListener('keydown',e=>{ if (e.key==='Escape'){ this.closeMenu(); this.closeWin(); } });
   }
@@ -739,33 +740,7 @@ class UI {
       ? stats.history.map(h=>`<div class="hist-row"><span>${fmtTime(h.t)}</span><span>${h.m} ходов</span><span class="hist-date">${new Date(h.d).toLocaleDateString('ru-RU')}</span></div>`).join('')
       : '<div class="empty">Пока нет сборок — перемешай куб!</div>';
   }
-  renderLBRows(box, rows, meName, foot){
-    box.innerHTML=''; const medals=['🥇','🥈','🥉'];
-    rows.forEach((p,i)=>{
-      const row=document.createElement('div'); row.className='lb-row'+(p.me?' me':'');
-      const rank=document.createElement('span'); rank.className='lb-rank'; rank.textContent=medals[i]||String(i+1);
-      const name=document.createElement('span'); name.className='lb-name'; name.textContent=p.name;
-      const time=document.createElement('span'); time.className='lb-time'; time.textContent=fmtTime(p.timeMs);
-      const mv=document.createElement('span'); mv.className='lb-moves'; mv.textContent=p.moves+' х.';
-      row.append(rank,name,time,mv); box.appendChild(row);
-    });
-    if (foot){ const f=document.createElement('div'); f.className='lb-foot'; f.textContent=foot; box.appendChild(f); }
-  }
-  async loadLeaderboard(){
-    const box=$('lb-box'); box.innerHTML='<div class="empty">Загрузка…</div>';
-    const d=await fetchLB();
-    if (d){
-      if (!d.top.length){ box.innerHTML='<div class="empty">Пока нет рекордов — будь первым!</div>'; return; }
-      const rows=d.top.map(p=>({ ...p, me:d.me&&p.id===d.me.id }));
-      this.renderLBRows(box, rows, null, d.me?`Твоё место: #${d.me.rank} из ${d.total}`:'');
-    }else{
-      const rows=DEMO_LB.map(p=>({ ...p }));
-      if (stats.bestTimeMs){ rows.push({ name:'Ты', timeMs:stats.bestTimeMs, moves:stats.bestMoves||0, me:true }); }
-      rows.sort((a,b)=>a.timeMs-b.timeMs);
-      this.renderLBRows(box, rows.slice(0,8), null, 'Офлайн-демо. Общий топ появится после подключения сервера.');
-    }
-  }
-  openMenu(){ this.renderMenu(); this.loadLeaderboard(); this.menuOpen=true;
+  openMenu(){ this.renderMenu(); this.menuOpen=true;
     $('menu').classList.add('open'); $('backdrop').classList.add('show'); this.syncBack(); }
   closeMenu(){ if (!this.menuOpen) return; this.menuOpen=false;
     $('menu').classList.remove('open'); $('backdrop').classList.remove('show'); this.syncBack(); }
@@ -792,12 +767,14 @@ const ui = new UI();
 class Game {
   constructor(){
     this.scrambled=false; this.solving=false; this.startTime=0; this.lastTime=0; this.moves=0;
-    this.assisting=false; this.autoCount=0;
-    this.difficulty=store.get(LS.diff)||'normal';
+    this.assisting=false; this.autoCount=0; this.victory=null; this.winTimer=0;
+    this.difficulty='easy'; // всегда старт с «Лёгкого», выбор сложности не запоминаем между запусками
     cube.onMove=info=>this.onMove(info);
   }
-  get diff(){ return DIFFICULTIES.find(d=>d.id===this.difficulty)||DIFFICULTIES[1]; }
+  get diff(){ return DIFFICULTIES.find(d=>d.id===this.difficulty)||DIFFICULTIES[0]; }
   setDifficulty(id){ this.difficulty=id; store.set(LS.diff,id); ui.renderDifficulty(id,this.diff.moves); audio.play('ui'); }
+  /* Праздник после сборки: куб делает оборот, пульсирует и вспыхивает, свет играет */
+  celebrate(){ this.victory={ t0:performance.now(), dur:1600 }; markDirty(); }
   onCommit(){
     if (this.scrambled&&!this.solving){ this.solving=true; this.startTime=performance.now(); }
     audio.play('select'); haptic('select'); ui.hideHint();
@@ -835,22 +812,31 @@ class Game {
     cube.history.length=0;
     this.checkAch(); saveStats();
     audio.play('win'); haptic('notify','success'); burstConfetti();
-    submitScore(Math.round(t),this.moves).then(d=>{ if (d&&d.improved&&d.rank) ui.toast('🌍 Лидерборд: твоё место #'+d.rank); });
-    ui.openWin({ time:t, moves:this.moves, recT, recM });
+    this.celebrate();
+    clearTimeout(this.winTimer);
+    this.winTimer=setTimeout(()=>ui.openWin({ time:t, moves:this.moves, recT, recM }),900);
+  }
+  /* Новый заход отменяет праздник и запоздавшую карточку «Собрано» */
+  stopVictory(){
+    clearTimeout(this.winTimer); this.victory=null;
+    cube.group.rotation.set(0,0,0); cube.group.scale.setScalar(1); rim.intensity=1.1;
   }
   scramble(){
     if (cube.busy) return;
+    this.stopVictory();
     ui.closeWin(); this.scrambled=true; this.solving=false; this.moves=0; this.lastTime=0;
     ui.hideHint(); cube.scramble(this.diff.moves,this.diff.scrambleMs);
     audio.play('scramble'); haptic('impact','medium');
   }
   reset(){
     if (cube.busy) return;
+    this.stopVictory();
     cube.reset(); this.scrambled=false; this.solving=false; this.moves=0; this.lastTime=0; this.assisting=false;
     audio.play('ui'); haptic('impact','light');
   }
   autoSolve(){
     if (cube.busy||!cube.history.length) return;
+    this.stopVictory();
     ui.closeWin(); this.assisting=true; this.solving=false; this.scrambled=false;
     const inv=cube.history.slice().reverse().map(m=>({ axis:m.axis, layer:m.layer, turns:-m.turns, dur:85, record:false }));
     this.autoCount=inv.length; cube.history.length=0;
@@ -861,6 +847,21 @@ class Game {
   elapsed(now){ return this.solving?now-this.startTime:this.lastTime; }
 }
 const game = new Game();
+
+/* Праздник собранного куба: оборот вокруг оси, «вдох» масштаба и вспышка света. */
+function tickVictory(now){
+  const v=game.victory; if (!v) return;
+  const k=(now-v.t0)/v.dur;
+  if (k>=1){
+    cube.group.rotation.set(0,0,0); cube.group.scale.setScalar(1);
+    rim.intensity=1.1; game.victory=null; markDirty(); return;
+  }
+  const s=Math.sin(k*Math.PI);
+  cube.group.rotation.y=-Math.PI*2*(1-Math.pow(1-k,3));
+  cube.group.scale.setScalar(1+s*.1);
+  rim.intensity=1.1+s*2.2;
+  markDirty();
+}
 
 /* ================= 11. Управление ================= */
 const controls = new OrbitControls(camera, canvas);
@@ -980,7 +981,7 @@ function coastOrbit(){
 function onDown(e){
   if (e.button!==0||!e.isPrimary){ if (drag) finish(); if (orbitDrag) endOrbit(); return; }
   stopDrift();
-  const hit=cube.busy?null:pick(e);
+  const hit=(cube.busy||game.victory)?null:pick(e);
   if (!hit){ startOrbit(e); return; }
   drag={ id:e.pointerId, cubie:hit.object,
     normal:dominantAxis(hit.face.normal.clone().transformDirection(hit.object.matrixWorld)),
@@ -1093,9 +1094,9 @@ function animate(now){
   const dt=Math.min(.05,(now-lastNow)/1000); lastNow=now;
   if (document.hidden) return;
   const wasBusy=cube.busy, hadFx=!!confetti;
-  controls.update(); coastOrbit(); cube.tick(now); tickConfetti(dt);
+  controls.update(); coastOrbit(); cube.tick(now); tickVictory(now); tickConfetti(dt);
   trackFps(dt);
-  const moving=wasBusy||hadFx||cube.busy||!!confetti||controls.autoRotate;
+  const moving=wasBusy||hadFx||cube.busy||!!confetti||!!game.victory||controls.autoRotate;
   const covered=ui.menuOpen&&!cube.busy; // под открытым меню сцена не нужна — не тратим GPU
   if (!covered&&(dirty||moving)){
     if (!NO_MOTION){ dust.rotation.y+=dt*.012; dust.rotation.x+=dt*.004; }
