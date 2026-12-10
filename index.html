@@ -423,8 +423,8 @@ try{
 const IS_MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 820;
 const NO_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LOW_END = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3;
-const SPACING=1, CUBIE_SIZE=.94, CUBIE_RADIUS=.08, QUARTER=Math.PI/2, MAX_ANGLE=Math.PI, SNAP_MS=240;
-const DRAG_THRESHOLD = IS_MOBILE ? 10 : 8;
+const SPACING=1, CUBIE_SIZE=.94, CUBIE_RADIUS=.08, QUARTER=Math.PI/2, MAX_ANGLE=Math.PI, SNAP_MS=170;
+const DRAG_THRESHOLD = IS_MOBILE ? 6 : 4;
 const AXES = { x:new THREE.Vector3(1,0,0), y:new THREE.Vector3(0,1,0), z:new THREE.Vector3(0,0,1) };
 const FACE_DEFS = [
   { axis:'x', sign:+1, color:0xC41E3A }, { axis:'x', sign:-1, color:0xFF5800 },
@@ -955,6 +955,8 @@ function commit(dx,dy){
   const axisName=axisNameOf(axisVec);
   const handle=cube.beginLayer(axisName,drag.cubie.userData.coord[axisName]);
   Object.assign(drag,{ committed:true, handle, axisVec, screenVec:best.v, h:drag.point.dot(n), angle:0 });
+  /* Отсчёт угла начинаем с точки «срабатывания»: грань трогается без рывка на первых пикселях */
+  drag.x0+=dx; drag.y0+=dy;
   cube.dragging=true; controls.enabled=false; stopDrift(); game.onCommit();
 }
 function applyAngle(dx,dy){
@@ -1019,8 +1021,22 @@ function onMove(e){
   if (orbitDrag){ if (e.pointerId===orbitDrag.id) moveOrbit(e); return; }
   if (!drag||e.pointerId!==drag.id) return;
   if (e.pointerType==='mouse'&&((e.buttons&1)===0||(e.buttons&6))){ finish(); return; }
-  const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
-  if (!drag.committed){ if (Math.hypot(dx,dy)<DRAG_THRESHOLD) return; commit(dx,dy); if (!drag.committed) return; }
+  /* iOS/Android отдают несколько точек за кадр: обрабатываем все — грань идёт за пальцем без ступенек */
+  const list=e.getCoalescedEvents?e.getCoalescedEvents():null;
+  if (list&&list.length){
+    for (const p of list) trackDrag(p);
+    const last=list[list.length-1];
+    if (last.clientX!==e.clientX||last.clientY!==e.clientY) trackDrag(e);
+  }else trackDrag(e);
+}
+function trackDrag(p){
+  if (!drag) return;
+  const dx=p.clientX-drag.x0, dy=p.clientY-drag.y0;
+  if (!drag.committed){
+    if (Math.hypot(dx,dy)<DRAG_THRESHOLD) return;
+    commit(dx,dy);
+    return; // угол считается от точки срабатывания, поэтому здесь ещё 0
+  }
   applyAngle(dx,dy);
 }
 function onUp(e){ if (orbitDrag&&e.pointerId===orbitDrag.id) endOrbit(); if (drag&&e.pointerId===drag.id) finish(); }
